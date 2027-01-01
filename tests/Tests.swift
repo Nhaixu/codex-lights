@@ -1,4 +1,4 @@
-import CoreGraphics
+import AppKit
 import Foundation
 import SQLite3
 
@@ -931,7 +931,22 @@ struct Tests {
         print("PASS  scoped approvals, status flags, numeric IDs, unrelated results and abandoned MCP requests")
     }
 
+    @MainActor static func testVersionInfo() {
+        let menu = NSMenu()
+        menu.addItem(.separator())
+        for missing in [nil, "", "  \n"] as [String?] {
+            menu.addVersionInfo(missing)
+            precondition(menu.numberOfItems == 1)
+        }
+        menu.addVersionInfo(" 2.7.3\n")
+        let item = menu.items[1]
+        precondition(menu.numberOfItems == 2 && item.title == "Codex Lights 2.7.3")
+        precondition(!item.isEnabled && item.action == nil && item.keyEquivalent.isEmpty)
+        print("PASS  version menu info, whitespace, missing version and disabled action")
+    }
+
     static func main() async throws {
+        testVersionInfo()
         testVisibility()
         testCombinedMenu()
         try testPosition()
