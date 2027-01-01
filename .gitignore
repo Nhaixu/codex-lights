@@ -1,0 +1,11 @@
+/.build/
+/.codex-lights-data/
+/Codex Lights.app/
+/.migration-backup/
+.DS_Store
+__pycache__/
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+!.env.example
