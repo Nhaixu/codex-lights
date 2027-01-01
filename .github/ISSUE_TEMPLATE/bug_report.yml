@@ -15,7 +15,7 @@ body:
     id: app-version
     attributes:
       label: Codex Lights 版本（选填）
-      description: 可在访达中选中应用，按 ⌘I 查看版本。自行构建时也可填写提交号。
+      description: 右键点击菜单栏的会话灯，在退出项上方查看版本。若未显示，可在访达中选中应用按 ⌘I 查看。自行构建时也可填写提交号。
       placeholder: 例如 1.0
 
   - type: input
