@@ -5,7 +5,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        **这里的反馈会公开。** 请勿上传原始日志、数据库、密钥或安全漏洞细节。
+        **这里的反馈会公开。** 请勿上传原始日志、数据库或密钥。
+
+        如发现潜在漏洞，请[私下报告安全问题](https://github.com/niutxhhh/codex-lights/security/advisories)，不要在此公开细节。
+
         截图可选，请先遮住会话标题和正文、账号、文件路径等个人信息。
 
   - type: input
