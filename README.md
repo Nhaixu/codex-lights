@@ -7,7 +7,7 @@
   <a href="#快速开始">安装说明</a> ·
   <a href="#功能演示">功能演示</a> ·
   <a href="https://github.com/niutxhhh/codex-lights/releases">版本记录</a> ·
-  <a href="https://github.com/niutxhhh/codex-lights/issues">反馈问题</a>
+  <a href="#反馈与贡献">反馈与贡献</a>
 </p>
 
 ![Codex Lights 浮窗显示 3 个已完成未读会话和 2 个待处理会话，右侧为额度、费用和近 30 天趋势](docs/overview.png)
@@ -35,6 +35,12 @@
 ## 数据和隐私
 
 这是独立社区工具，与 OpenAI 无隶属关系。应用在本机读取 Codex 会话索引、日志和未读状态，在应用同级目录保存统计数据。提前重置功能会联网获取公开消息。额度预测、费用及重置线索仅供参考。反馈时请隐去会话正文、账号、路径和密钥。
+
+## 反馈与贡献
+
+- [反馈问题或提出建议](https://github.com/niutxhhh/codex-lights/issues) · 内容公开，请先隐去文字和截图中的个人信息。
+- [私下报告安全问题](SECURITY.md) · 如怀疑会话信息泄露，请勿公开描述细节。
+- [贡献指南](CONTRIBUTING.md) · 从认领需求、在独立目录构建和测试，到提交 PR。
 
 ## 功能详解
 
@@ -156,7 +162,14 @@ macOS 登录时为当前用户启动会话灯内置的后台监听器 `local.per
 
 ## 本地构建和测试
 
-使用 macOS 14 或更新版本和 Swift 命令行工具。构建和测试需要与目标系统兼容的 Zstandard 静态库，可通过 `brew install zstd` 安装，或指定 `ZSTD_PREFIX`。应用静态链接该库，运行时无需启动解压命令。如果已启用自动启动，更新应用前先执行上面的 `--disable-follow` 注销旧监听器，再从菜单栏退出会话灯。构建后重新执行 `--enable-follow` 注册新版监听器。在本目录执行以下命令。
+使用 macOS 14 或更新版本和 Swift 命令行工具。构建和测试需要与目标系统兼容的 Zstandard 静态库，可通过 `brew install zstd` 安装，或指定 `ZSTD_PREFIX`。应用静态链接该库，运行时无需启动解压命令。
+
+**构建脚本会覆盖脚本所在目录的 `Codex Lights.app`。** 请先确认当前目录和操作目的。
+
+- **开发和测试**　在[独立开发目录](CONTRIBUTING.md)中执行下方命令即可。保留日常版的运行状态和监听器设置，不要给开发版注册监听器。
+- **更新日常版**　在日常版所在目录，按[跟随 Codex 启动](#跟随-codex-启动)用 `--follow-status` 记录原状态。若已注册监听器，先用 `--disable-follow` 注销，再从菜单栏退出会话灯。未注册时只需退出会话灯。构建和测试通过后，仅在原先已注册时用 `--enable-follow` 重新注册，并核对状态。
+
+在选定的仓库根目录依次执行以下命令。若某一步失败，请先排查，避免运行旧的测试程序。
 
 ```sh
 zsh build.sh

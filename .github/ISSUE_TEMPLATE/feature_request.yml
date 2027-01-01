@@ -1,0 +1,41 @@
+name: 功能建议
+description: 提出新功能或改进建议，说说你想在什么场景下解决什么问题。
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这里的建议会公开。** 请勿上传原始日志、数据库或密钥。
+
+        如发现潜在漏洞，请[私下报告安全问题](https://github.com/niutxhhh/codex-lights/security/advisories)，不要在此公开细节。
+
+        截图可选，请先遮住会话标题和正文、账号、文件路径等个人信息。
+
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 你在什么情况下遇到了不便？
+      description: 说说当时想做什么，现在哪一步比较麻烦。
+      placeholder: 反馈问题时，我需要填写 Codex Lights 的版本号。每次都要去访达找到应用，再打开「显示简介」查看。
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你希望怎样操作？
+      description: 描述希望看到的结果就可以，不需要提供技术方案。
+      placeholder: 右键点击菜单栏的会话灯，就能在「退出 Codex 会话灯」上方看到当前版本号。
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 怎样算解决了？（选填）
+      description: 可以举一两个你会亲自检查的例子。
+      placeholder: |
+        1. 打开右键菜单，看到的版本号和访达「显示简介」中的一致。
+        2. 升级应用并重新打开后，菜单显示新版本号。
+    validations:
+      required: false
