@@ -30,6 +30,16 @@ extension Light {
     }
 }
 
+extension NSMenu {
+    @MainActor
+    func addVersionInfo(_ shortVersion: String?) {
+        guard let version = shortVersion?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !version.isEmpty else { return }
+        let item = addItem(withTitle: "Codex Lights \(version)", action: nil, keyEquivalent: "")
+        item.isEnabled = false
+    }
+}
+
 struct MenuLights: View, Equatable {
     let unread: Int?
     let attention: Int?

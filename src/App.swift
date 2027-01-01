@@ -447,6 +447,7 @@ private final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelega
         add(model.pinned ? "取消置顶" : "置顶显示", #selector(pin))
         add("移回屏幕右侧", #selector(resetPosition))
         menu.addItem(.separator())
+        menu.addVersionInfo(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
         add("退出 Codex 会话灯", #selector(quit), key: "q")
         return menu
     }
