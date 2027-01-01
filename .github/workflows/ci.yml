@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS Build & Test
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check environment
+        run: |
+          sw_vers
+          uname -m
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          swiftc --version
+
+      - name: Prepare Zstandard
+        shell: bash
+        run: |
+          if [[ ! -d "$(brew --prefix zstd)" ]]; then
+            brew install zstd
+          fi
+          prefix="$(brew --prefix zstd)"
+          for file in include/zstd.h lib/libzstd.a LICENSE; do
+            if [[ ! -r "$prefix/$file" ]]; then
+              echo "::error::Missing $prefix/$file"
+              exit 1
+            fi
+          done
+          "$prefix/bin/zstd" --version
+          lipo -info "$prefix/lib/libzstd.a"
+          lipo "$prefix/lib/libzstd.a" -verify_arch arm64
+          echo "ZSTD_PREFIX=$prefix" >> "$GITHUB_ENV"
+
+      - name: Build app and watcher and verify signatures
+        run: zsh build.sh
+
+      - name: Run Swift tests
+        run: zsh scripts/test.sh
