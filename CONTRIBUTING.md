@@ -78,8 +78,12 @@ cd ../codex-lights-issue-1
 在新开发目录根部，按 [README 的本地构建和测试](README.md#本地构建和测试) 中的「开发和测试」说明依次执行代码块，任一步报错就停下排查。
 
 1. `zsh build.sh` 编译主程序和监听器，校验配置与签名。看到「已生成」表示构建完成。
-2. 继续执行同一代码块中的环境设置、测试编译和 `.build/tests`。检查各项 `PASS` 输出及最终退出码 0。编译失败时不要运行旧的测试程序。
+2. `zsh scripts/test.sh` 会编译并运行测试，首次运行无需预先构建 App。检查各项 `PASS` 输出和最终退出码 0。
 3. 测试使用当前目录下的 `.build/mock data`，无需复制个人会话或历史数据库。遇到头文件或链接错误，先检查 `ZSTD_PREFIX` 和静态库架构。
+
+### 排查 CI 失败
+
+在 PR 的 **Checks** 或 [Actions](https://github.com/niutxhhh/codex-lights/actions/workflows/ci.yml) 中找到最新提交的 **macOS Build & Test**。展开第一个失败步骤。环境或依赖错误先对比架构、Swift、Xcode 和 zstd 版本。构建失败时运行 `zsh build.sh`，测试失败时运行 `zsh scripts/test.sh`。在同一分支修复并推送，确认新一轮检查通过。PR 默认验证预合并结果，合入后 main 会独立执行一次。
 
 独立目录只能隔离文件。开发版仍可能共享 macOS 偏好设置、监听器和真实的 Codex 数据。请勿给开发版注册自动跟随，也无需停用日常版监听器。需要体验界面时，优先使用有独立数据的 macOS 测试账号或测试机。没有隔离条件时，在 PR 里说明哪些交互尚未验证。
 

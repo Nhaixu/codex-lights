@@ -169,19 +169,16 @@ macOS 登录时为当前用户启动会话灯内置的后台监听器 `local.per
 - **开发和测试**　在[独立开发目录](CONTRIBUTING.md)中执行下方命令即可。保留日常版的运行状态和监听器设置，不要给开发版注册监听器。
 - **更新日常版**　在日常版所在目录，按[跟随 Codex 启动](#跟随-codex-启动)用 `--follow-status` 记录原状态。若已注册监听器，先用 `--disable-follow` 注销，再从菜单栏退出会话灯。未注册时只需退出会话灯。构建和测试通过后，仅在原先已注册时用 `--enable-follow` 重新注册，并核对状态。
 
-在选定的仓库根目录依次执行以下命令。若某一步失败，请先排查，避免运行旧的测试程序。
+在选定的仓库根目录运行与 CI 相同的两步检查。构建失败时先排查失败原因。
 
 ```sh
-zsh build.sh
-export TMPDIR="$PWD/.build"
-zstd_prefix=${ZSTD_PREFIX:-$(brew --prefix zstd)}
-swiftc -target "$(uname -m)-apple-macosx14.0" -module-cache-path "$PWD/.build/modules" \
-  -import-objc-header src/ZstdBridge.h -Xcc "-I$zstd_prefix/include" -Xlinker "$zstd_prefix/lib/libzstd.a" \
-  src/Sessions.swift src/Attention.swift src/Quota.swift src/Pace.swift src/ResetForecast.swift src/ResetEvents.swift src/Usage.swift src/HistoryStore.swift src/Cost.swift src/Position.swift src/QuotaViews.swift src/Widget.swift tests/Tests.swift tests/HistoryTests.swift -o .build/tests
-.build/tests
+zsh build.sh &&
+zsh scripts/test.sh
 ```
 
-测试使用独立样本，不需要读取你的真实会话。
+只验证逻辑时可直接运行 `zsh scripts/test.sh`。脚本会创建 `.build/`、重新编译测试程序并运行模拟样本，无需真实会话。
+
+针对 main 的 PR 创建、重新打开或推送更新时，以及 main 收到推送时，[CI](https://github.com/niutxhhh/codex-lights/actions/workflows/ci.yml) 会在 macOS 15（arm64）上运行。打开 PR 的 **Checks → macOS Build & Test** 或 Actions 中对应提交的运行记录，展开首个失败步骤查看日志。通过检查只表明该环境下构建、签名校验与自动化测试通过。界面交互、自动跟随和其他系统版本仍需单独验证。
 
 ## 许可
 
