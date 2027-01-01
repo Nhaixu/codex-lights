@@ -20,11 +20,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Controlled failure drill for issue 3
-        run: |
-          echo "Intentional CI drill, expected exit 42"
-          exit 42
-
       - name: Check environment
         run: |
           sw_vers
