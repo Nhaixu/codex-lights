@@ -3,11 +3,11 @@
 <p align="center">在 Mac 菜单栏看一眼，知道哪些会话已完成，哪些还在等你。</p>
 
 <p align="center">
-  <a href="https://github.com/Nhaixu/codex-lights/releases/latest/download/Codex-Lights-macOS-arm64.zip"><strong>下载 Mac 版（Apple 芯片）</strong></a> ·
+  <a href="https://github.com/niutxhhh/codex-lights/releases/latest/download/Codex-Lights-macOS-arm64.zip"><strong>下载 Mac 版（Apple 芯片）</strong></a> ·
   <a href="#快速开始">安装说明</a> ·
   <a href="#功能演示">功能演示</a> ·
-  <a href="https://github.com/Nhaixu/codex-lights/releases">版本记录</a> ·
-  <a href="https://github.com/Nhaixu/codex-lights/issues">反馈问题</a>
+  <a href="https://github.com/niutxhhh/codex-lights/releases">版本记录</a> ·
+  <a href="https://github.com/niutxhhh/codex-lights/issues">反馈问题</a>
 </p>
 
 ![Codex Lights 浮窗显示 3 个已完成未读会话和 2 个待处理会话，右侧为额度、费用和近 30 天趋势](docs/overview.png)
