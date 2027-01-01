@@ -6,7 +6,7 @@
 
 ## 快速开始
 
-1. 使用 Apple 芯片 Mac、macOS 14 或更新版本，并安装 Codex 桌面应用。
+1. 安装包适用于 Apple 芯片 Mac，建议使用 macOS 15 或更新版本，并安装 Codex 桌面应用。macOS 14 兼容性尚未验证。
 2. 下载 Release 中的 `Codex-Lights-macOS-arm64.zip`。解压后，把 `Codex Lights.app` 放进个人主目录下可写的文件夹，例如 `~/Applications`。
 3. 双击打开，在菜单栏查看状态。没有任务需要关注时，浮窗默认隐藏。想让它随 Codex 启动，请看[跟随 Codex 启动](#跟随-codex-启动)。
 
