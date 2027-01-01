@@ -284,12 +284,15 @@ struct Tests {
         }
         let yesterday = sample(910, 10, midnight.addingTimeInterval(-20))
         let today = sample(940, 30, midnight).replacingOccurrences(of: "Z", with: ".100Z")
+        let event = try JSONDecoder().decode(TokenEvent.self, from: Data(today.utf8))
+        guard let recorded = event.recorded else { preconditionFailure("Missing fractional ISO 8601 timestamp") }
+        precondition(abs(recorded.timeIntervalSince(midnight) - 0.1) < 0.000001)
         let partial = sample(945, 5, now)
         let content = [String(repeating: "x", count: 80000), "broken", yesterday, today, today, partial]
         try content.joined(separator: "\n").write(to: log, atomically: true, encoding: .utf8)
         let first = try await history.read(at: now)
         precondition(first.days.count == 30 && first.total == 40 && first.partial,
-                     "days=\(first.days.count), total=\(first.total), partial=\(first.partial), last=\(first.days.suffix(2).map { $0.tokens }), today=\(today), tz=\(Calendar.current.timeZone.identifier)")
+                     "days=\(first.days.count), total=\(first.total), partial=\(first.partial)")
         precondition(first.days[27].tokens == nil && first.days[28].tokens == 10 && first.days[29].tokens == 30)
         precondition(first.days.allSatisfy { $0.quota == nil })
         let handle = try FileHandle(forWritingTo: log)

@@ -126,7 +126,7 @@ struct TokenEvent: Decodable {
 
     var recorded: Date? {
         guard type == "event_msg", payload.type == "token_count" else { return nil }
-        return (try? Date(timestamp, strategy: .iso8601.time(includingFractionalSeconds: true)))
+        return (try? Date(timestamp, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
             ?? (try? Date(timestamp, strategy: .iso8601))
     }
 
