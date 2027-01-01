@@ -163,8 +163,8 @@ zsh build.sh
 export TMPDIR="$PWD/.build"
 zstd_prefix=${ZSTD_PREFIX:-$(brew --prefix zstd)}
 swiftc -target "$(uname -m)-apple-macosx14.0" -module-cache-path "$PWD/.build/modules" \
-  -import-objc-header ZstdBridge.h -Xcc "-I$zstd_prefix/include" -Xlinker "$zstd_prefix/lib/libzstd.a" \
-  Sessions.swift Attention.swift Quota.swift Pace.swift ResetForecast.swift ResetEvents.swift Usage.swift HistoryStore.swift Cost.swift Position.swift QuotaViews.swift Widget.swift Tests.swift HistoryTests.swift -o .build/tests
+  -import-objc-header src/ZstdBridge.h -Xcc "-I$zstd_prefix/include" -Xlinker "$zstd_prefix/lib/libzstd.a" \
+  src/Sessions.swift src/Attention.swift src/Quota.swift src/Pace.swift src/ResetForecast.swift src/ResetEvents.swift src/Usage.swift src/HistoryStore.swift src/Cost.swift src/Position.swift src/QuotaViews.swift src/Widget.swift tests/Tests.swift tests/HistoryTests.swift -o .build/tests
 .build/tests
 ```
 

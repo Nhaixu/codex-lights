@@ -13,14 +13,14 @@ fi
 export TMPDIR="$PWD/.build"
 flags=(-target "$(uname -m)-apple-macosx14.0" -module-cache-path "$PWD/.build/modules")
 zstd_prefix=${ZSTD_PREFIX:-$(brew --prefix zstd)}
-history_flags=(-import-objc-header ZstdBridge.h -Xcc "-I$zstd_prefix/include" -Xlinker "$zstd_prefix/lib/libzstd.a")
-swiftc "$flags[@]" "$history_flags[@]" -O Sessions.swift Attention.swift Quota.swift Pace.swift ResetForecast.swift ResetEvents.swift Usage.swift HistoryStore.swift Cost.swift Position.swift QuotaViews.swift Widget.swift Follow.swift App.swift -o .build/CodexLights
-swiftc "$flags[@]" -O Follow.swift Watcher.swift -o .build/CodexLightsWatcher
-plutil -lint Info.plist local.personaltool.codex-lights.watcher.plist
-cp Info.plist "Codex Lights.app/Contents/Info.plist"
+history_flags=(-import-objc-header src/ZstdBridge.h -Xcc "-I$zstd_prefix/include" -Xlinker "$zstd_prefix/lib/libzstd.a")
+swiftc "$flags[@]" "$history_flags[@]" -O src/Sessions.swift src/Attention.swift src/Quota.swift src/Pace.swift src/ResetForecast.swift src/ResetEvents.swift src/Usage.swift src/HistoryStore.swift src/Cost.swift src/Position.swift src/QuotaViews.swift src/Widget.swift src/Follow.swift src/App.swift -o .build/CodexLights
+swiftc "$flags[@]" -O src/Follow.swift src/Watcher.swift -o .build/CodexLightsWatcher
+plutil -lint resources/Info.plist resources/local.personaltool.codex-lights.watcher.plist
+cp resources/Info.plist "Codex Lights.app/Contents/Info.plist"
 cp .build/CodexLights "Codex Lights.app/Contents/MacOS/CodexLights"
 cp .build/CodexLightsWatcher "Codex Lights.app/Contents/Helpers/CodexLightsWatcher"
-cp local.personaltool.codex-lights.watcher.plist "Codex Lights.app/Contents/Library/LaunchAgents/"
+cp resources/local.personaltool.codex-lights.watcher.plist "Codex Lights.app/Contents/Library/LaunchAgents/"
 mkdir -p "Codex Lights.app/Contents/Resources"
 cp "$zstd_prefix/LICENSE" "Codex Lights.app/Contents/Resources/zstd-LICENSE.txt"
 codesign --force --sign - --identifier local.personaltool.codex-lights.watcher "Codex Lights.app/Contents/Helpers/CodexLightsWatcher"
