@@ -1,0 +1,52 @@
+name: 问题反馈
+description: 报告 Codex Lights 的异常行为，帮助我们复现和排查。
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这里的反馈会公开。** 请勿上传原始日志、数据库、密钥或安全漏洞细节。
+        截图可选，请先遮住会话标题和正文、账号、文件路径等个人信息。
+
+  - type: input
+    id: app-version
+    attributes:
+      label: Codex Lights 版本（选填）
+      description: 可在访达中选中应用，按 ⌘I 查看版本。自行构建时也可填写提交号。
+      placeholder: 例如 1.0
+
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS 版本（选填）
+      description: 在苹果菜单中打开「关于本机」即可查看。
+      placeholder: 例如 15.3
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请按顺序描述操作。偶尔发生的问题，写下最近一次发生前做了什么即可。
+      placeholder: |
+        1. 在菜单栏右键选择「隐藏会话浮窗」。
+        2. 等到菜单栏出现 1 条待处理任务。
+        3. 右键选择「显示会话浮窗」。
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+      placeholder: 浮窗重新出现，并显示 1 条待处理任务。
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 请描述看到了什么。如需补充截图，请先脱敏。
+      placeholder: 菜单栏仍显示红灯和数字 1，等了 30 秒也没看到浮窗。
+    validations:
+      required: true
