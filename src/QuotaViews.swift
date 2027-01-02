@@ -602,6 +602,7 @@ struct QuotaDetails: View {
     @State private var expanded = false
     @State private var resetPanel = ResetPanelState()
     @State private var costInfo: String?
+    @State private var spendExpanded = false
     @State private var paceExpanded = false
     // Keep the same selection when opening details switches ViewThatFits to scrolling.
     @State private var chartSelection = TrendSelection()
@@ -643,7 +644,7 @@ struct QuotaDetails: View {
                 Divider().frame(height: 36)
                 amount("近 30 天预估", model.spend?.month)
             }
-            .padding(.vertical, 12)
+            .padding(.top, 12).padding(.bottom, 5)
             .opacity(model.spendUnavailable ? 0.65 : 1)
             .help(spendHint)
             if costInfo != nil {
@@ -652,6 +653,10 @@ struct QuotaDetails: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 11)
             }
+            SpendChart(spend: model.spend, loading: model.readingSpend,
+                       unavailable: model.spendUnavailable, expanded: $spendExpanded,
+                       selection: $chartSelection)
+                .padding(.bottom, spendExpanded ? 11 : 5)
             Divider()
             HStack(spacing: 6) {
                 Image(systemName: "chart.bar.fill").foregroundStyle(.secondary)
@@ -880,6 +885,56 @@ private extension DailyQuota {
     }
 }
 
+private struct SpendChart: View {
+    let spend: EstimatedSpend?
+    let loading: Bool
+    let unavailable: Bool
+    @Binding var expanded: Bool
+    @Binding var selection: TrendSelection
+
+    var body: some View {
+        let days = spend?.days ?? []
+        let chosen = days.isEmpty ? nil : selection.active(in: days)
+        VStack(spacing: 5) {
+            Button { expanded.toggle() } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                        .font(.system(size: 10, weight: .semibold)).frame(width: 11)
+                    Text("每日预估")
+                    Spacer()
+                    if expanded, let chosen {
+                        if unavailable { Text("上次结果").foregroundStyle(.secondary) }
+                        Text("\(chosen.label) · \(chosen.cost.text)").monospacedDigit()
+                    }
+                }
+                .frame(height: 24).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(LightsPalette.spend)
+            .accessibilityValue(expanded ? "已展开" : "已收起")
+            if expanded {
+                if let chosen, spend?.month.dollars != nil {
+                    TrendColumns(days: days, active: chosen.date, selection: $selection, kind: .spend)
+                        .overlay(alignment: .bottom) { Divider() }
+                        .opacity(unavailable ? 0.65 : 1)
+                    HStack {
+                        Text(days[0].label)
+                        Spacer()
+                        Text(days[(days.count - 1) / 2].label)
+                        Spacer()
+                        Text(days[days.count - 1].label)
+                    }
+                    .foregroundStyle(.secondary)
+                } else {
+                    Text(loading ? "正在读取本机用量…" : unavailable ? "读取失败，正在自动重试" : "近 30 天暂无可计价的本机记录")
+                        .foregroundStyle(.secondary).frame(height: 48)
+                }
+            }
+        }
+        .font(.system(size: 11.5))
+    }
+}
+
 private struct UsageChart: View {
     let trend: UsageTrend
     @Binding var selection: TrendSelection
@@ -901,7 +956,7 @@ private struct UsageChart: View {
                         .help(chosen.tokens.map { "\($0.formatted()) tokens" } ?? "无本机记录")
                 }
                 .accessibilityElement(children: .combine)
-                TrendColumns(days: days, active: chosen.date, selection: $selection, bars: true)
+                TrendColumns(days: days, active: chosen.date, selection: $selection, kind: .tokens)
                     .overlay(alignment: .bottom) { Divider() }
                 axis(trend.partial ? "仅含可读记录" : days[14].label)
                     .help("按本机自然日统计 Codex 桌面会话和子任务。缺失的记录显示为 —，不代表用量为零。")
@@ -939,7 +994,7 @@ private struct UsageChart: View {
             .accessibilityElement(children: .combine)
             QuotaPlot(days: days, active: chosen.date)
                 .frame(height: 79)
-                .overlay { TrendColumns(days: days, active: chosen.date, selection: $selection, bars: false) }
+                .overlay { TrendColumns(days: days, active: chosen.date, selection: $selection, kind: .quota) }
             axis("\(days.compactMap(\.quota).count) 天有记录")
             if let locked { details(locked) }
         }
@@ -982,35 +1037,54 @@ private struct UsageChart: View {
     }
 }
 
-// Equal-width hit areas include days without readings. Both plots use the
+// Equal-width hit areas include days without readings. All plots use the
 // same dates, even when their data coverage differs.
 private struct TrendColumns: View {
     let days: [UsageDay]
     let active: Date
     @Binding var selection: TrendSelection
-    let bars: Bool
+    enum Kind { case tokens, spend, quota }
+    let kind: Kind
+
+    private func value(_ day: UsageDay) -> Double? {
+        switch kind {
+        case .tokens: return day.tokens.map { Double($0) }
+        case .spend: return day.cost.dollars
+        case .quota: return nil
+        }
+    }
+
+    private func label(_ day: UsageDay) -> String {
+        if kind == .spend { return "\(day.label) · 预估费用 \(day.cost.text)" }
+        return "\(day.label) · \(day.tokens.map { "\($0) tokens" } ?? "用量无记录") · \(day.quota.map { "周额度剩余 \($0.last.left)%" } ?? "额度无记录")"
+    }
+
     @FocusState private var focus: Date?
 
     var body: some View {
-        let peak = Double(max(1, days.compactMap(\.tokens).max() ?? 0))
+        let peak = days.compactMap(value).max() ?? 0
+        let height: CGFloat = kind == .spend ? 48 : kind == .tokens ? 63 : 79
+        let tint = kind == .spend ? LightsPalette.spend : LightsPalette.blue
+        let fill = kind == .spend ? tint : LightsPalette.fill
+        let muted = kind == .spend ? tint : LightsPalette.chart
         HStack(alignment: .bottom, spacing: 0) {
             ForEach(days, id: \.date) { day in
                 let highlighted = day.date == active
                 Button { selection.toggle(day.date) } label: {
                     Color.clear
                         .overlay(alignment: .bottom) {
-                            if bars, let tokens = day.tokens {
+                            if let amount = value(day) {
                                 RoundedRectangle(cornerRadius: 2)
-                                    .fill(highlighted ? LightsPalette.fill : LightsPalette.chart.opacity(0.55))
-                                    .frame(height: max(1.5, 62 * Double(tokens) / peak))
+                                    .fill(highlighted ? fill : muted.opacity(0.55))
+                                    .frame(height: max(1.5, peak > 0 ? (height - 1) * (amount / peak) : 0))
                                     .padding(.horizontal, 1.5)
                             }
                         }
-                        .background(highlighted ? LightsPalette.blue.opacity(0.09) : .clear)
+                        .background(highlighted ? tint.opacity(0.09) : .clear)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(day.label) · \(day.tokens.map { "\($0) tokens" } ?? "用量无记录") · \(day.quota.map { "周额度剩余 \($0.last.left)%" } ?? "额度无记录")")
+                .accessibilityLabel(label(day))
                 .accessibilityAddTraits(day.date == selection.locked ? .isSelected : [])
                 .focused($focus, equals: day.date)
                 .onHover { inside in
@@ -1019,7 +1093,7 @@ private struct TrendColumns: View {
                 }
             }
         }
-        .frame(height: bars ? 63 : 79)
+        .frame(height: height)
         .onKeyPress(keys: [.leftArrow, .rightArrow, .home, .end, .escape]) { key in
             guard let index = days.firstIndex(where: { $0.date == focus }) else { return .ignored }
             switch key.key {

@@ -22,8 +22,9 @@ struct CostTotal: Equatable {
 }
 
 struct EstimatedSpend: Equatable {
-    let today: CostTotal
-    let month: CostTotal
+    let days: [UsageDay]
+    var today: CostTotal { days.last?.cost ?? CostTotal() }
+    var month: CostTotal { days.reduce(into: CostTotal()) { $0.merge($1.cost) } }
     let snapshot: Date?
     let partial: Bool
     var combined = false
@@ -46,26 +47,27 @@ struct CachedCosts {
 
     func current(at now: Date) -> EstimatedSpend? {
         let today = Calendar.current.startOfDay(for: now)
-        guard stamp >= today, now.timeIntervalSince(stamp) <= 3600, let day = days[today] else { return nil }
-        return EstimatedSpend(today: day, month: days.values.reduce(into: CostTotal()) { $0.merge($1) },
-                              snapshot: stamp, partial: false)
+        guard stamp >= today, now.timeIntervalSince(stamp) <= 3600, days[today] != nil else { return nil }
+        let series = UsageTrend.dates(ending: today, calendar: .current).map {
+            UsageDay(date: $0, tokens: nil, cost: days[$0] ?? CostTotal())
+        }
+        return EstimatedSpend(days: series, snapshot: stamp, partial: false)
     }
 
     // Keep completed days when CodexBar stops refreshing. Never add two
     // sources for one day, including the day that contains the last snapshot.
     func supplement(_ trend: UsageTrend) -> EstimatedSpend {
         let boundary = Calendar.current.startOfDay(for: stamp)
-        var month = CostTotal(), combined = false
-        for day in trend.days {
-            if day.date < boundary, let cached = days[day.date], cached.dollars != nil {
-                month.merge(cached)
-                combined = true
-            } else {
-                month.merge(day.cost)
-            }
+        var series = trend.days
+        var combined = false
+        for index in series.indices {
+            let date = series[index].date
+            guard date < boundary, let cached = days[date], cached.dollars != nil else { continue }
+            series[index].cost = cached
+            combined = true
         }
-        return EstimatedSpend(today: trend.days.last?.cost ?? CostTotal(), month: month,
-                              snapshot: combined ? stamp : nil, partial: trend.partial, combined: combined)
+        return EstimatedSpend(days: series, snapshot: combined ? stamp : nil,
+                              partial: trend.partial, combined: combined)
     }
 }
 

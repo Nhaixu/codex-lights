@@ -340,6 +340,20 @@ struct Tests {
         precondition(cached.current(at: now.addingTimeInterval(3601)) == nil)
         let mixed = cached.supplement(local)
         precondition(mixed.combined && mixed.today.text == "$3.34" && mixed.month.text == "$1,234.05")
+        let fresh = cached.current(at: now)!
+        precondition(fresh.days.map(\.date) == local.days.map(\.date) && fresh.days.count == 30)
+        precondition(fresh.days[27].cost.text == "—" && fresh.days[29].cost == current)
+        var selection = TrendSelection(locked: yesterday)
+        precondition(selection.active(in: mixed.days).cost == prior)
+        selection.hovered = today
+        precondition(selection.active(in: mixed.days).cost == local.spend.today)
+        selection.hovered = nil
+        precondition(selection.active(in: fresh.days).cost == prior)
+        var zero = CostTotal()
+        zero.add(0)
+        let free = CachedCosts(days: [today: zero], stamp: now).current(at: now)!
+        precondition(free.today.text == "$0.00" && free.days[28].cost.dollars == nil)
+        print("PASS  daily estimates align with usage, cache fallback, shared selection, missing and zero")
         print("PASS  USD, cache tiers, daily/month totals, no double counts, missing prices and expired snapshot")
 
         // A just-written cache should stop supplying today as soon as CodexBar exits.
