@@ -9,6 +9,7 @@ enum LightsPalette {
     static let amber = adaptive(0xB15205, 0xFFBD74)
     static let red = adaptive(0xC13E32, 0xFF9589)
     static let chart = adaptive(0x4177AB, 0x83BCE3)
+    static let spend = adaptive(0x6945B7, 0xB39DFF)
 
     private static func adaptive(_ light: Int, _ dark: Int) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in

@@ -88,9 +88,10 @@ struct UsageTrend: Equatable {
 
     var total: Int64 { days.compactMap(\.tokens).reduce(0, +) }
     var spend: EstimatedSpend {
-        let month = days.reduce(into: CostTotal()) { $0.merge($1.cost) }
-        return EstimatedSpend(today: days.last?.cost ?? CostTotal(), month: month,
-                              snapshot: nil, partial: partial)
+        EstimatedSpend(days: days, snapshot: nil, partial: partial)
+    }
+    static func dates(ending today: Date, calendar: Calendar) -> [Date] {
+        (-29...0).map { calendar.date(byAdding: .day, value: $0, to: today)! }
     }
     static func short(_ count: Int64) -> String {
         for (scale, unit) in [(1_000_000_000, "B"), (1_000_000, "M"), (1_000, "K")] where count >= scale {
@@ -221,7 +222,7 @@ actor UsageHistory {
             cache.removeAll()
         }
         let today = calendar.startOfDay(for: now)
-        let dates = (-29...0).map { calendar.date(byAdding: .day, value: $0, to: today)! }
+        let dates = UsageTrend.dates(ending: today, calendar: calendar)
         let start = dates[0]
         let roots = ["sessions", "archived_sessions"].map {
             home.appendingPathComponent($0).resolvingSymlinksInPath().path + "/"
