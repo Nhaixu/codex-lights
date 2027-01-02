@@ -9,10 +9,25 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded PR runs only. Each push to main has its own group.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   macos:
-    name: macOS Build & Test
-    runs-on: macos-15
+    # Opt in with [macos-26] in the PR title before opening or pushing.
+    # Keep the required check name stable even when comparing both images.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: >-
+          ${{ fromJSON(github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          contains(github.event.pull_request.title, '[macos-26]') &&
+          '["macos-15","macos-26"]' || '["macos-15"]') }}
+    name: ${{ matrix.runner == 'macos-15' && 'macOS Build & Test' || 'macOS 26 comparison' }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - name: Checkout
